@@ -1,0 +1,12 @@
+SELECT 
+    SUBSTR(EMAIL, INSTR(EMAIL, '@') + 1) AS email_domain,
+    COUNT(*) AS domain_count,
+    ROUND(AVG(SALARY), 2) AS avg_salary,
+    LISTAGG(FIRST_NAME || ' ' || LAST_NAME, ', ') 
+        WITHIN GROUP (ORDER BY LAST_NAME) AS employees
+FROM HR.EMPLOYEES
+WHERE EMAIL LIKE '%@%'
+    AND SALARY > (SELECT AVG(SALARY) FROM HR.EMPLOYEES)
+GROUP BY SUBSTR(EMAIL, INSTR(EMAIL, '@') + 1)
+HAVING COUNT(*) >= 2
+ORDER BY domain_count DESC, avg_salary DESC;
